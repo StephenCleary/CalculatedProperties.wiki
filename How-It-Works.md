@@ -69,63 +69,63 @@ This is especially useful if you have calculated properties that depend on multi
 
 A walk-through should help take the abstract concepts above and translate them to a concrete description of how the property values work. Take the introductory example:
 
-    public int MyValue
+    public string Name
     {
-        get { return Properties.Get(7); }
-        set { Properties.Set(value); }
+        get { return Property.Get(string.Empty); }
+        set { Property.Set(value); }
     }
 
-    public int MyCalculatedValue
+    public string Greeting
     {
-        get { return Properties.Calculated(() => MyValue * 2); }
+        get { return Property.Calculated(() => "Hello, " + Name + "!"); }
     }
 
-We'll say that `MyViewModel.MyCalculatedValue` is data-bound to some UI control, like a label.
+We'll say that `MyViewModel.Greeting` is data-bound to some UI control, like a text block.
 
-When the ViewModel is constructed, neither of the properties technically exist yet. When the ViewModel is bound to the View, then the UI invokes the getter on `MyViewModel.MyCalculatedValue`, and here is where things get interesting:
+When the ViewModel is constructed, neither of the properties technically exist yet. When the ViewModel is bound to the View, then the UI invokes the getter on `MyViewModel.Greeting`, and here is where things get interesting:
 
-- `Properties.Calculated` will create the actual calculated property (named `"MyCalculatedValue"`) the first time it is invoked. Calculated properties are always created in an invalid state.
+- `Properties.Calculated` will create the actual calculated property (named `"Greeting"`) the first time it is invoked. Calculated properties are always created in an invalid state.
 - `Properties.Calculated` will then invoke the `CalculatedProperty.GetValue` method of that property.
 - `CalculatedProperty.GetValue` will see that it is in an invalid state, so it decides to calculate its value.
-  - `CalculatedProperty.GetValue` establishes a dependency tracking scope and invokes its delegate (`() => MyValue * 2`).
-    - The delegate invokes the getter of `MyViewModel.MyValue`, which calls `Properties.Get`.
-    - `Properties.Get` will create the actual trigger property (named `"MyValue"`) the first time it is invoked. The trigger property value is `7`.
+  - `CalculatedProperty.GetValue` establishes a dependency tracking scope and invokes its delegate `() => "Hello, " + Name + "!"`
+    - The delegate invokes the getter of `MyViewModel.Name`, which calls `Properties.Get`.
+    - `Properties.Get` will create the actual trigger property (named `"Name"`) the first time it is invoked. The trigger property value is `""`.
     - `Properties.Get` will then invoke the `TriggerProperty.GetValue` method of that trigger property.
-    - `TriggerProperty.GetValue` registers that property with the dependency tracking scope, and then returns `7`.
-    - The delegate completes executing, returning the value `14`.
+    - `TriggerProperty.GetValue` registers that property with the dependency tracking scope, and then returns `""`.
+    - The delegate completes executing, returning the value `"Hello, !"`.
   - `CalculatedProperty.GetValue` completes the dependency tracking scope.
-    - `MyCalculatedValue` now has a collection of sources: `[MyValue]`.
-    - `MyValue` now has a collection of targets: `[MyCalculatedValue]`.
-  - The calculated property now has a value of `14` and is marked valid.
-- Finally, the `MyViewModel.MyCalculatedValue` getter returns the value `14` to the UI.
+    - `Greeting` now has a collection of sources: `[Name]`.
+    - `Name` now has a collection of targets: `[Greeting]`.
+  - The calculated property now has a value of `"Hello, !"` and is marked valid.
+- Finally, the `MyViewModel.Greeting` getter returns the value `"Hello, !"` to the UI.
 
 Fun, eh? Now, let's observe how an update works. Let's set a source property:
 
-    vm.MyValue = 13;
+    vm.Name = "Bob";
 
-- `Properties.Set` will invoke the `TriggerProperty.SetValue` method of the `"MyValue"` property.
-- The new value `13` is not equal to the current value `7`, so the trigger property has to update.
+- `Properties.Set` will invoke the `TriggerProperty.SetValue` method of the `"Name"` property.
+- The new value `"Bob"` is not equal to the current value `""`, so the trigger property has to update.
 - The trigger property defers notifications.
   - The trigger property invalidates itself and the transitive closure of all its target properties.
   - As each property is invalidated, it adds itself to the deferred notification collection.
-  - The trigger property does not actually enter an invalid state; it just updates its value to `13` and adds itself to the deferred collection.
+  - The trigger property does not actually enter an invalid state; it just updates its value to `"Bob"` and adds itself to the deferred collection.
   - The calculated property enters an invalid state.
-  - The deferred notification property collection is now: `[MyValue, MyCalculatedValue]`.
+  - The deferred notification property collection is now: `[Name, Greeting]`.
 - The trigger property resumes notifications.
-- Since notifications are no longer deferred, `PropertyChanged` events are raised for the properties in the deferred collection (`MyValue` and `MyCalculatedValue`).
-- The UI detects the `PropertyChanged` notification for `MyCalculatedValue` and invokes the getter for that property.
-- `Properties.Calculated` will invoke the `CalculatedProperty.GetValue` method of the `"MyCalculatedValue"` property.
+- Since notifications are no longer deferred, `PropertyChanged` events are raised for the properties in the deferred collection (`Name` and `Greeting`).
+- The UI detects the `PropertyChanged` notification for `Greeting` and invokes the getter for that property.
+- `Properties.Calculated` will invoke the `CalculatedProperty.GetValue` method of the `"Greeting"` property.
 - `CalculatedProperty.GetValue` will see that it is in an invalid state, so it decides to (re-)calculate its value.
-  - `CalculatedProperty.GetValue` establishes a dependency tracking scope and invokes its delegate (`() => MyValue * 2`).
-    - The delegate invokes the getter of `MyViewModel.MyValue`, which calls `Properties.Get`.
+  - `CalculatedProperty.GetValue` establishes a dependency tracking scope and invokes its delegate `() => "Hello, " + Name + "!"`
+    - The delegate invokes the getter of `MyViewModel.Name`, which calls `Properties.Get`.
     - `Properties.Get` will invoke the `TriggerProperty.GetValue` method of that trigger property.
-    - `TriggerProperty.GetValue` registers that property with the dependency tracking scope, and then returns `13`.
-    - The delegate completes executing, returning the value `26`.
+    - `TriggerProperty.GetValue` registers that property with the dependency tracking scope, and then returns `"Bob"`.
+    - The delegate completes executing, returning the value `"Hello, Bob!"`.
   - `CalculatedProperty.GetValue` completes the dependency tracking scope.
-    - `MyCalculatedValue` has the same collection of sources: `[MyValue]`.
-    - `MyValue` has the same collection of targets: `[MyCalculatedValue]`.
-  - The calculated property now has a value of `26` and is marked valid.
-- Finally, the `MyViewModel.MyCalculatedValue` getter returns the value `26` to the UI.
+    - `Greeting` has the same collection of sources: `[Name]`.
+    - `Name` has the same collection of targets: `[Greeting]`.
+  - The calculated property now has a value of `"Hello, Bob!"` and is marked valid.
+- Finally, the `MyViewModel.Greeting` getter returns the value `"Hello, Bob!"` to the UI.
 
 This sounds like a lot of work, but in reality it is *extremely* fast, as well as flexible.
 
