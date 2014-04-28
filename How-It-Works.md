@@ -16,7 +16,7 @@ Source properties and target properties are internal concepts (they're not expos
 
 Invalidation can start one of several ways:
 
-- Writing a trigger property.
+- Setting the value of a trigger property.
 - Calling `Invalidate()` or `InvalidateTargets()` on a trigger property or calculated property.
 - Modifying an observable collection that is the current value of a trigger property or calculated property. See "Collections", below.
 
