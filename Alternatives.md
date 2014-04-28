@@ -40,10 +40,6 @@ You can also define a property dependency mapping dictionary in code, as [this S
 
 This solution moves the dependency declaration near the actual dependency, so it's a great step in the right direction. Unfortunately, lambdas cannot be used in attributes, so this solution is forced to use magic strings for all the dependency properties. Also, it's not possible to have a dependency across different ViewModel instances; a parent or child ViewModel cannot depend on the other's properties. It would be possible but difficult to extend the attribute solution to support property paths in addition to simple property names.
 
-### UpdateControls
-
-A more exhaustive solution is [UpdateControls](http://updatecontrols.net/cs/). The problem with UpdateControls is that each ViewModel is all-or-nothing; if your type implements `INotifyPropertyChanged` then you have to raise it yourself for all your properties. Also, UpdateControls will wrap your actual ViewModel within a data-bindable wrapper that is actually bound to the View. Finally, UpdateControls tries too hard to be a comprehensive MVVM framework; I just want a little library that can work with any framework, and allow me to gradually transition.
-
 ### ReactiveUI
 
 RxUI has support for declaring dependencies in a slightly roundabout way: it can treat `PropertyChanged` events as observables, and use observables to drive calculated properties (including `PropertyChanged`). The RxUI code looks like this:
@@ -70,6 +66,8 @@ RxUI has support for declaring dependencies in a slightly roundabout way: it can
                 .ToProperty(this, vm => vm.MyCalculatedValue);
         }
     }
+
+This example derives from `ReactiveObject`, but there are ways to use your own VM base class.
 
 This approach is pretty good; it declares the dependencies close to the calculation delegate, and avoids magic strings. It does force the dependencies and calcualtions to be defined in the constructor, which can be a bit unweildly, and Rx has a learning curve most developers haven't crossed yet. But I do like what RxUI tries to do.
 
@@ -115,3 +113,7 @@ The `Configure` logic is skipped after `Finish` is invoked, so the actual defini
 ### PDFx (Property Dependency Framework)
 
 MvvmNotificationChainer uses a similar conceptual structure and fluent syntax as [PDFx](https://pdfx.codeplex.com/) - which apparently does not have a NuGet package?
+
+### UpdateControls
+
+A more exhaustive solution is [UpdateControls](http://updatecontrols.net/cs/). The problem with UpdateControls is that each ViewModel is all-or-nothing; if your type implements `INotifyPropertyChanged` then you have to raise it yourself for all your properties. Also, UpdateControls will wrap your actual ViewModel within a data-bindable wrapper that is actually bound to the View. Finally, UpdateControls tries too hard to be a comprehensive MVVM framework; I just want a little library that can work with any framework, and allow me to gradually transition.
