@@ -28,7 +28,7 @@ Invalidation always defers `PropertyChanged` notification while the affected pro
 
 Calculated properties will calculate their value on demand (i.e., when read). They also remember the calculated value and will not re-evaluate it as long as it is valid. So, if a calculated property is retrieved and then retrieved again immediately, the cached value is returned the second time.
 
-Invalidating a calculated property merely marks the property as invalid. It will not actually recalculate its value until its getter is called. When calculated properties are initially constructed, they are always invalid.
+Invalidating a calculated property merely marks the property as invalid. It will not actually recalculate its value until its getter is called. A calculated property is always invalid immediately after construction.
 
 ### Dependency Tracking
 
