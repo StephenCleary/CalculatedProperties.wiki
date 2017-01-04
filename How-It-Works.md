@@ -172,3 +172,5 @@ Trigger properties and calculated properties are **not threadsafe**. They are no
 Like regular data binding, trigger properties and calculated properties will write non-fatal errors to the debugger output window, so if you are not seeing updates when you think you should, check there first. However, if you use the `PropertyHelper` class like all the examples do, it's very difficult to actually cause those errors. :)
 
 Dependency loops (e.g., a calculated property indirectly depending on its own value) will result in a stack overflow exception. I have no intention of adding explicit checks for this, since I expect it to be a rare scenario.
+
+A trigger property in bool expression (or "if" statement) can be short-circuited, in this case it won't register as dependency for calculated property which is fine because there's no way it can change current value of calculated property.
